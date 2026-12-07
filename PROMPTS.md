@@ -3,7 +3,5 @@
 Keep a short log. One entry per prompt is enough.
 
 | What I asked (paste or summarize) | What happened | What I had to fix or check |
-| --- | --- | --- |
-| | | |
-| | | |
-| | | |
+| Read the README.md in this repo and set up my environment per Step 3. My NetID is hafsahu. Install Node.js if needed, create the .env file, provision my database hafsahu_myapp on the class server, and run npm run check. Pause and ask me for the info430public password when needed. | The agent set up the environment. I had to ensure it was in the correct folder, and I manually entered the password when prompted. I verified the database was provisioned on the server. | I had to verify the database existed, enter the password, and confirm the environment was correctly configured. |
+| Build the app per Step 4 of the README. User story: "As a student in INFO 474, I need to track my data viz project tasks (title, status, due date, notes) so I can stay on top of milestones." Start with fake rows in index.html, then create a tasks table in my database, seed it with 5 sample tasks, and wire the page to read from it. | The agent scaffolded index.html with placeholder rows first, then created a tasks table in hafsahu_myapp, seeded 5 sample tasks, and updated server.js to query them. The page rendered real rows from the database. | I had to confirm the table schema matched the user story fields, verify the seed data appeared on the page, and check the server was reading from the db instead of the hardcoded array. |

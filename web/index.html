@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f7fb">
+  <title>Data Viz Project Tracker</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: #172338;
+      background: #f5f7fb;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+      --muted: #6f7b8d;
+      --line: #e7ebf2;
+      --purple: #6254d9;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-width: 320px;
+      margin: 0;
+      background:
+        radial-gradient(ellipse at 92% 0%, rgba(116, 100, 235, .10), transparent 32rem),
+        #f5f7fb;
+    }
+
+    .page { width: min(1120px, calc(100% - 40px)); margin: 0 auto; padding: 48px 0 64px; }
+    .eyebrow { color: var(--purple); font-size: .76rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+    h1 { margin: 12px 0 10px; font-size: clamp(2rem, 5vw, 3.2rem); letter-spacing: -.055em; line-height: 1.05; }
+    .intro { max-width: 650px; margin: 0; color: var(--muted); font-size: 1.03rem; line-height: 1.65; }
+
+    .summary {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+      margin: 32px 0 24px;
+    }
+
+    .stat, .workspace {
+      border: 1px solid rgba(226, 231, 240, .9);
+      border-radius: 18px;
+      background: rgba(255, 255, 255, .92);
+      box-shadow: 0 12px 34px rgba(32, 45, 75, .045);
+    }
+
+    .stat { padding: 20px 22px; }
+    .stat-label { color: var(--muted); font-size: .86rem; font-weight: 650; }
+    .stat-value { display: block; margin-top: 8px; font-size: 1.8rem; font-weight: 760; letter-spacing: -.04em; }
+
+    .workspace { overflow: hidden; }
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      padding: 23px 26px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    h2 { margin: 0; font-size: 1.12rem; letter-spacing: -.02em; }
+    .toolbar p { margin: 5px 0 0; color: var(--muted); font-size: .87rem; }
+    .filter { display: flex; align-items: center; gap: 10px; color: #526074; font-size: .86rem; font-weight: 650; }
+    select {
+      min-width: 154px;
+      padding: 10px 34px 10px 12px;
+      border: 1px solid #dfe4ee;
+      border-radius: 10px;
+      background: #fff;
+      color: #263248;
+      font: inherit;
+      cursor: pointer;
+    }
+    select:focus-visible { outline: 3px solid rgba(98, 84, 217, .2); border-color: var(--purple); }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; text-align: left; }
+    th { padding: 14px 20px; background: #fafbfe; color: #7a8595; font-size: .72rem; font-weight: 750; letter-spacing: .09em; text-transform: uppercase; }
+    td { padding: 18px 20px; border-top: 1px solid #edf0f5; color: #59667a; font-size: .9rem; line-height: 1.5; vertical-align: middle; }
+    td:first-child { min-width: 220px; color: #253149; font-weight: 700; }
+    td:last-child { min-width: 240px; }
+    .status {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: .78rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .status::before { width: 7px; height: 7px; border-radius: 50%; background: currentColor; content: ""; }
+    .status-not-started { background: #f0f2f6; color: #647084; }
+    .status-in-progress { background: #eeeaff; color: #6350cf; }
+    .status-blocked { background: #fff0e9; color: #bd5a2c; }
+    .status-complete { background: #e7f7ef; color: #258153; }
+    .empty, .error { padding: 36px 20px; color: var(--muted); text-align: center; }
+    .error { color: #a63e36; }
+    .footer-note { margin: 15px 4px 0; color: #8490a0; font-size: .8rem; }
+
+    @media (max-width: 680px) {
+      .page { width: min(100% - 28px, 1120px); padding-top: 34px; }
+      .summary { gap: 10px; margin-top: 24px; }
+      .stat { padding: 16px 14px; }
+      .stat-label { font-size: .75rem; }
+      .stat-value { font-size: 1.5rem; }
+      .toolbar { align-items: flex-start; flex-direction: column; padding: 20px; }
+      .filter { width: 100%; justify-content: space-between; }
+      select { flex: 1; }
+      th, td { padding-right: 14px; padding-left: 14px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header>
+      <div class="eyebrow">INFO 474 · Project workspace</div>
+      <h1>Data viz project tracker</h1>
+      <p class="intro">Keep your project moving from the first research question to the final story. Check milestones, due dates, and notes in one place.</p>
+    </header>
+
+    <section class="summary" aria-label="Task summary">
+      <article class="stat">
+        <span class="stat-label">Tasks in view</span>
+        <strong class="stat-value" id="task-count">—</strong>
+      </article>
+      <article class="stat">
+        <span class="stat-label">In progress</span>
+        <strong class="stat-value" id="progress-count">—</strong>
+      </article>
+      <article class="stat">
+        <span class="stat-label">Completed</span>
+        <strong class="stat-value" id="complete-count">—</strong>
+      </article>
+    </section>
+
+    <section class="workspace" aria-labelledby="tasks-heading">
+      <div class="toolbar">
+        <div>
+          <h2 id="tasks-heading">Project milestones</h2>
+          <p>Tasks, status, due dates, and working notes</p>
+        </div>
+        <label class="filter" for="status-filter">
+          Filter by status
+          <select id="status-filter">
+            <option value="">All statuses</option>
+            <option value="Not started">Not started</option>
+            <option value="In progress">In progress</option>
+            <option value="Blocked">Blocked</option>
+            <option value="Complete">Complete</option>
+          </select>
+        </label>
+      </div>
+      <div class="table-wrap">
+        <table aria-describedby="tasks-description">
+          <caption id="tasks-description" hidden>Tasks for the INFO 474 data visualization project</caption>
+          <thead>
+            <tr>
+              <th scope="col">Task</th>
+              <th scope="col">Status</th>
+              <th scope="col">Due date</th>
+              <th scope="col">Notes</th>
+            </tr>
+          </thead>
+          <tbody id="tasks-body" aria-live="polite">
+            <tr><td class="empty" colspan="4">Loading project tasks…</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <p class="footer-note">Your project milestones are loaded from your INFO 430 class database.</p>
+  </main>
+
+  <script>
+    const tasksBody = document.getElementById('tasks-body');
+    const statusFilter = document.getElementById('status-filter');
+    const statusClasses = {
+      'Not started': 'status-not-started',
+      'In progress': 'status-in-progress',
+      Blocked: 'status-blocked',
+      Complete: 'status-complete'
+    };
+
+    function formatDate(value) {
+      if (!value) return 'No due date';
+      const [year, month, day] = value.slice(0, 10).split('-').map(Number);
+      return new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
+        .format(new Date(year, month - 1, day));
+    }
+
+    function renderTasks(tasks) {
+      tasksBody.replaceChildren();
+      document.getElementById('task-count').textContent = tasks.length;
+      document.getElementById('progress-count').textContent = tasks.filter(task => task.status === 'In progress').length;
+      document.getElementById('complete-count').textContent = tasks.filter(task => task.status === 'Complete').length;
+
+      if (tasks.length === 0) {
+        const row = document.createElement('tr');
+        const cell = document.createElement('td');
+        cell.colSpan = 4;
+        cell.className = 'empty';
+        cell.textContent = 'No tasks match this status yet.';
+        row.append(cell);
+        tasksBody.append(row);
+        return;
+      }
+
+      for (const task of tasks) {
+        const row = document.createElement('tr');
+        const title = document.createElement('td');
+        title.textContent = task.title;
+
+        const statusCell = document.createElement('td');
+        const badge = document.createElement('span');
+        badge.className = `status ${statusClasses[task.status] || ''}`;
+        badge.textContent = task.status;
+        statusCell.append(badge);
+
+        const dueDate = document.createElement('td');
+        dueDate.textContent = formatDate(task.dueDate);
+
+        const notes = document.createElement('td');
+        notes.textContent = task.notes || '—';
+
+        row.append(title, statusCell, dueDate, notes);
+        tasksBody.append(row);
+      }
+    }
+
+    async function loadTasks() {
+      tasksBody.replaceChildren();
+      const loadingRow = document.createElement('tr');
+      const loadingCell = document.createElement('td');
+      loadingCell.colSpan = 4;
+      loadingCell.className = 'empty';
+      loadingCell.textContent = 'Loading project tasks…';
+      loadingRow.append(loadingCell);
+      tasksBody.append(loadingRow);
+
+      const query = new URLSearchParams();
+      if (statusFilter.value) query.set('status', statusFilter.value);
+
+      try {
+        const response = await fetch(`/api/tasks?${query}`);
+        if (!response.ok) throw new Error('The task list could not be loaded.');
+        renderTasks(await response.json());
+      } catch (error) {
+        const row = document.createElement('tr');
+        const cell = document.createElement('td');
+        cell.colSpan = 4;
+        cell.className = 'error';
+        cell.textContent = error.message || 'The task list could not be loaded.';
+        row.append(cell);
+        tasksBody.replaceChildren(row);
+        document.getElementById('task-count').textContent = '—';
+        document.getElementById('progress-count').textContent = '—';
+        document.getElementById('complete-count').textContent = '—';
+      }
+    }
+
+    statusFilter.addEventListener('change', loadTasks);
+    loadTasks();
+  </script>
+</body>
+</html>
